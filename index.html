@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101827" />
+  <title>چک‌لیست معاملاتی</title>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="چک‌لیست معاملات">
+  <meta name="theme-color" content="#ffffff">
+
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --panel: #ffffff;
+      --panel-2: #f5f5f5;
+      --text: #111111;
+      --muted: #666666;
+      --line: #d8d8d8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 28px 16px 48px;
+      background: var(--bg);
+      color: var(--text); font-family: Tahoma, Arial, sans-serif;
+    }
+    main { max-width: 1000px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 24px; }
+    h1 { margin: 0 0 10px; font-size: clamp(25px, 5vw, 36px); }
+    header p { color: var(--muted); margin: 0; line-height: 1.8; }
+    .summary {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+      margin: 22px 0;
+    }
+    .summary-box {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 14px; padding: 14px; text-align: center;
+    }
+    .summary-box span { display:block; color:var(--muted); font-size:12px; margin-bottom:8px; }
+    .summary-box strong { font-size:22px; font-variant-numeric:tabular-nums; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .card {
+      background: var(--panel);
+      border:1px solid var(--line); border-radius:12px; padding:19px;
+      box-shadow:none;
+    }
+    .card-top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:17px; }
+    h2 { font-size:19px; margin:0; }
+    .tag { font-size:11px; color:#333; background:#eee; padding:6px 10px; border-radius:20px; }
+    .metrics { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:17px; }
+    .metric { background:var(--panel-2); padding:12px; border-radius:12px; }
+    .metric span { display:block; color:var(--muted); font-size:12px; margin-bottom:6px; }
+    .metric strong { font-size:21px; direction:ltr; display:block; text-align:right; }
+    .actions { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    button {
+      border:1px solid transparent; border-radius:10px; padding:11px 6px;
+      font: bold 13px Tahoma, Arial, sans-serif; cursor:pointer; color:white;
+      transition:transform .12s ease, filter .12s ease, outline .12s ease;
+    }
+    button:hover { filter:brightness(1.12); }
+    button:active { transform:scale(.97); }
+    button[aria-pressed="true"] { outline:2px solid #fff; outline-offset:2px; }
+    .win, .loss, .pending {
+      background:#fff; color:#111; border-color:#999;
+    }
+    .win[aria-pressed="true"], .loss[aria-pressed="true"], .pending[aria-pressed="true"] {
+      background:#111; color:#fff; border-color:#111;
+    }
+    .status { margin-top:14px; color:var(--muted); font-size:12px; min-height:18px; }
+    .status b { color:var(--text); }
+    .footer { display:flex; justify-content:center; margin-top:22px; }
+    .reset { background:#fff; color:#111; border-color:#999; padding:10px 18px; }
+    .note { color:var(--muted); text-align:center; font-size:12px; line-height:1.8; margin-top:18px; }
+    @media (max-width:650px) {
+      body { padding:22px 12px 36px; }
+      .grid { grid-template-columns:1fr; }
+      .summary { gap:8px; }
+      .summary-box { padding:11px 5px; }
+      .summary-box strong { font-size:18px; }
+      .summary-box span { font-size:11px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>چک‌لیست معاملاتی</h1>
+      <p>وضعیت هر معامله را جداگانه ثبت کن. انتخاب‌ها به‌صورت خودکار در همین مرورگر ذخیره می‌شوند.</p>
+    </header>
+
+    <section class="summary" aria-label="خلاصه معاملات">
+      <div class="summary-box"><span>تعداد WIN</span><strong id="wins">۰</strong></div>
+      <div class="summary-box"><span>تعداد LOSS</span><strong id="losses">۰</strong></div>
+      <div class="summary-box"><span>در انتظار</span><strong id="pending">۶</strong></div>
+    </section>
+
+    <section class="grid" id="trades">
+      <article class="card" data-id="1">
+        <div class="card-top"><h2>پوزیشن ۱</h2><span class="tag">معامله اصلی</span></div>
+        <div class="metrics"><div class="metric"><span>ریسک</span><strong>$20</strong></div><div class="metric"><span>تارگت (۱:۲)</span><strong>$40</strong></div></div>
+        <div class="actions"><button class="win" data-status="win" aria-pressed="false">WIN</button><button class="loss" data-status="loss" aria-pressed="false">LOSS</button><button class="pending" data-status="pending" aria-pressed="true">در انتظار</button></div>
+        <div class="status" aria-live="polite">وضعیت: <b>در انتظار</b></div>
+      </article>
+      <article class="card" data-id="2">
+        <div class="card-top"><h2>پوزیشن ۲</h2><span class="tag">معامله اصلی</span></div>
+        <div class="metrics"><div class="metric"><span>ریسک</span><strong>$40</strong></div><div class="metric"><span>تارگت (۱:۲)</span><strong>$80</strong></div></div>
+        <div class="actions"><button class="win" data-status="win" aria-pressed="false">WIN</button><button class="loss" data-status="loss" aria-pressed="false">LOSS</button><button class="pending" data-status="pending" aria-pressed="true">در انتظار</button></div>
+        <div class="status" aria-live="polite">وضعیت: <b>در انتظار</b></div>
+      </article>
+      <article class="card" data-id="3">
+        <div class="card-top"><h2>پوزیشن ۳</h2><span class="tag">معامله اصلی</span></div>
+        <div class="metrics"><div class="metric"><span>ریسک</span><strong>$60</strong></div><div class="metric"><span>تارگت (۱:۲)</span><strong>$120</strong></div></div>
+        <div class="actions"><button class="win" data-status="win" aria-pressed="false">WIN</button><button class="loss" data-status="loss" aria-pressed="false">LOSS</button><button class="pending" data-status="pending" aria-pressed="true">در انتظار</button></div>
+        <div class="status" aria-live="polite">وضعیت: <b>در انتظار</b></div>
+      </article>
+      <article class="card" data-id="4">
+        <div class="card-top"><h2>پوزیشن ۴</h2><span class="tag">معامله اصلی</span></div>
+        <div class="metrics"><div class="metric"><span>ریسک</span><strong>$80</strong></div><div class="metric"><span>تارگت (۱:۲)</span><strong>$160</strong></div></div>
+        <div class="actions"><button class="win" data-status="win" aria-pressed="false">WIN</button><button class="loss" data-status="loss" aria-pressed="false">LOSS</button><button class="pending" data-status="pending" aria-pressed="true">در انتظار</button></div>
+        <div class="status" aria-live="polite">وضعیت: <b>در انتظار</b></div>
+      </article>
+      <article class="card" data-id="5">
+        <div class="card-top"><h2>پوزیشن ۵</h2><span class="tag">معامله اصلی</span></div>
+        <div class="metrics"><div class="metric"><span>ریسک</span><strong>$100</strong></div><div class="metric"><span>تارگت (۱:۲)</span><strong>$200</strong></div></div>
+        <div class="actions"><button class="win" data-status="win" aria-pressed="false">WIN</button><button class="loss" data-status="loss" aria-pressed="false">LOSS</button><button class="pending" data-status="pending" aria-pressed="true">در انتظار</button></div>
+        <div class="status" aria-live="polite">وضعیت: <b>در انتظار</b></div>
+      </article>
+      <article class="card" data-id="6">
+        <div class="card-top"><h2>پوزیشن ۶</h2><span class="tag">جایگزین</span></div>
+        <div class="metrics"><div class="metric"><span>ریسک</span><strong>$80</strong></div><div class="metric"><span>تارگت (۱:۲)</span><strong>$160</strong></div></div>
+        <div class="actions"><button class="win" data-status="win" aria-pressed="false">WIN</button><button class="loss" data-status="loss" aria-pressed="false">LOSS</button><button class="pending" data-status="pending" aria-pressed="true">در انتظار</button></div>
+        <div class="status" aria-live="polite">وضعیت: <b>در انتظار</b></div>
+      </article>
+    </section>
+
+    <div class="footer" style="gap:10px;flex-wrap:wrap">
+      <button class="reset" id="backup">دانلود نسخه پشتیبان</button>
+      <button class="reset" id="reset">بازنشانی همه وضعیت‌ها</button>
+    </div>
+    <p class="note" id="storage-note">وضعیت معاملات روی همین دستگاه ذخیره می‌شود. برای کاهش احتمال پاک‌شدن خودکار، مرورگر درخواست نگهداری پایدار اطلاعات را دریافت می‌کند. نسخه پشتیبان را هم می‌توانی دانلود کنی.</p>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'trading-checklist-v1';
+    const labels = { win: 'WIN', loss: 'LOSS', pending: 'در انتظار' };
+    let statuses = {};
+    try { statuses = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (_) { statuses = {}; }
+
+    function updateSummary() {
+      const values = Array.from(document.querySelectorAll('.card')).map(card => statuses[card.dataset.id] || 'pending');
+      document.getElementById('wins').textContent = values.filter(v => v === 'win').length.toLocaleString('fa-IR');
+      document.getElementById('losses').textContent = values.filter(v => v === 'loss').length.toLocaleString('fa-IR');
+      document.getElementById('pending').textContent = values.filter(v => v === 'pending').length.toLocaleString('fa-IR');
+    }
+    function renderCard(card) {
+      const status = statuses[card.dataset.id] || 'pending';
+      card.querySelectorAll('[data-status]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.status === status));
+      });
+      card.querySelector('.status b').textContent = labels[status];
+    }
+    document.querySelectorAll('.card').forEach(card => {
+      const id = card.dataset.id;
+      if (!['win', 'loss', 'pending'].includes(statuses[id])) statuses[id] = 'pending';
+      renderCard(card);
+      card.querySelectorAll('[data-status]').forEach(button => {
+        button.addEventListener('click', () => {
+          statuses[id] = button.dataset.status;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(statuses));
+          renderCard(card);
+          updateSummary();
+        });
+      });
+    });
+    updateSummary();
+
+
+    // Register the service worker so the app shell can open offline after first visit.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {
+          // The checklist remains usable even if service-worker registration is unavailable.
+        });
+      });
+    }
+
+    // Ask the browser to protect this site's stored data from automatic eviction.
+    (async () => {
+      const note = document.getElementById('storage-note');
+      if (navigator.storage && navigator.storage.persist) {
+        try {
+          const alreadyPersistent = await navigator.storage.persisted();
+          const granted = alreadyPersistent || await navigator.storage.persist();
+          note.textContent = granted
+            ? 'ذخیره‌سازی پایدار فعال است؛ وضعیت معاملات روی همین دستگاه نگهداری می‌شود. برای اطمینان بیشتر، نسخه پشتیبان را هم دانلود کن.'
+            : 'وضعیت معاملات در همین مرورگر ذخیره می‌شود، اما مرورگر نگهداری پایدار را تضمین نکرده است. برای اطمینان، نسخه پشتیبان را دانلود کن.';
+        } catch (_) {
+          note.textContent = 'وضعیت معاملات در همین مرورگر ذخیره می‌شود. برای اطمینان بیشتر، نسخه پشتیبان را دانلود کن.';
+        }
+      }
+    })();
+
+    document.getElementById('backup').addEventListener('click', () => {
+      const backup = {
+        app: 'trading-checklist',
+        version: 1,
+        savedAt: new Date().toISOString(),
+        statuses
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'trading-checklist-backup.json';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('reset').addEventListener('click', () => {
+      if (!confirm('وضعیت هر ۶ معامله به «در انتظار» برگردد؟')) return;
+      statuses = {};
+      localStorage.removeItem(STORAGE_KEY);
+      document.querySelectorAll('.card').forEach(renderCard);
+      updateSummary();
+    });
+  </script>
+</body>
+</html>
